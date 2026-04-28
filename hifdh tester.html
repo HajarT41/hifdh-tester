@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Hifdh Tester</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f5f5f5;
+      padding: 30px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+
+    input {
+      padding: 10px;
+      margin: 8px;
+      width: 250px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    img {
+      margin-top: 25px;
+      max-width: 95%;
+      border: 2px solid #333;
+      background: white;
+    }
+
+    #pageInfo {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h1>Hifdh Tester</h1>
+
+    <label>Pages to test</label><br>
+    <input id="startPage" type="number" min="1" max="604" placeholder="Page début">
+    <input id="endPage" type="number" min="1" max="604" placeholder="Page fin">
+
+    <br><br>
+
+    <label>Difficulties</label><br>
+    <input id="difficulties" type="text" placeholder="ex: 4, 6, 6, 25">
+
+    <br>
+
+    <button onclick="startTest()">Entrée</button>
+    <button onclick="nextPage()">Next</button>
+
+    <div id="pageInfo"></div>
+
+    <img id="pageImage" style="display:none;">
+  </div>
+
+  <script>
+    let pagesPool = [];
+    let currentStart = 1;
+    let currentEnd = 604;
+
+    const imageFolder = "C:/Users/hajar/Downloads/Coran_premieres_lignes_png";
+
+    function startTest() {
+      const start = parseInt(document.getElementById("startPage").value);
+      const end = parseInt(document.getElementById("endPage").value);
+      const difficultiesText = document.getElementById("difficulties").value;
+
+      if (isNaN(start) || isNaN(end) || start < 1 || end > 604 || start > end) {
+        alert("Entre une fourchette valide entre 1 et 604.");
+        return;
+      }
+
+      currentStart = start;
+      currentEnd = end;
+
+      pagesPool = [];
+
+      // Pages normales
+      for (let p = start; p <= end; p++) {
+        pagesPool.push(p);
+      }
+
+      // Pages difficiles : elles sont ajoutées plusieurs fois
+      const difficultPages = difficultiesText
+        .split(",")
+        .map(x => parseInt(x.trim()))
+        .filter(x => !isNaN(x) && x >= start && x <= end);
+
+      difficultPages.forEach(page => {
+        // Plus le nombre est élevé, plus la page a de chances d'apparaître
+        for (let i = 0; i < 4; i++) {
+          pagesPool.push(page);
+        }
+      });
+
+      nextPage();
+    }
+
+    function nextPage() {
+      if (pagesPool.length === 0) {
+        alert("Clique d'abord sur Entrée.");
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * pagesPool.length);
+      const page = pagesPool[randomIndex];
+
+      showPage(page);
+    }
+
+    function showPage(page) {
+      const pageNumber = String(page).padStart(4, "0");
+
+      // Adapte l'extension si tes images sont en .png, .jpg, etc.
+      const imagePath = `${imageFolder}/page_${pageNumber}.png`;
+
+      const img = document.getElementById("pageImage");
+      img.src = imagePath;
+      img.style.display = "block";
+
+      document.getElementById("pageInfo").innerText = `Page ${page}`;
+    }
+  </script>
+
+</body>
+</html>
